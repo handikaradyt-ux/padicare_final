@@ -1,0 +1,24 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "padicare-9f41b",
+          "appId": "1:744751119711:android:bebfec3cb676ac9736caea",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "padicare-9f41b",
+          "configurations": {
+            "android": "1:744751119711:android:bebfec3cb676ac9736caea"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

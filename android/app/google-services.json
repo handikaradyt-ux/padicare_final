@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "744751119711",
+    "project_id": "padicare-9f41b",
+    "storage_bucket": "padicare-9f41b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:744751119711:android:bebfec3cb676ac9736caea",
+        "android_client_info": {
+          "package_name": "com.padicare.padicare"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyChbpTwnw8BoDnU8wJUqE535sycm4VMMW8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

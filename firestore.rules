@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedInAs(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read: if signedInAs(uid);
+      allow create: if signedInAs(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.role in ['petani', 'penyuluh']
+        && request.resource.data.accountStatus ==
+          (request.resource.data.role == 'petani' ? 'active' : 'pending')
+        && request.resource.data.keys().hasOnly([
+          'uid', 'name', 'email', 'phone', 'role', 'accountStatus',
+          'region', 'institution', 'landArea', 'createdAt'
+        ]);
+      allow update, delete: if false;
+    }
+
+    function profilePath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function isActiveFarmer() {
+      return request.auth != null
+        && exists(profilePath(request.auth.uid))
+        && get(profilePath(request.auth.uid)).data.role == 'petani'
+        && get(profilePath(request.auth.uid)).data.accountStatus == 'active';
+    }
+
+    function isActiveExpert() {
+      return request.auth != null
+        && exists(profilePath(request.auth.uid))
+        && get(profilePath(request.auth.uid)).data.role == 'penyuluh'
+        && get(profilePath(request.auth.uid)).data.accountStatus == 'active';
+    }
+
+    match /examinations/{examinationId} {
+      allow create: if isActiveFarmer()
+        && request.resource.data.farmerUid == request.auth.uid
+        && request.resource.data.farmerName == get(profilePath(request.auth.uid)).data.name
+        && request.resource.data.farmerRegion == get(profilePath(request.auth.uid)).data.region
+        && request.resource.data.labelId in [
+          'bacterial_leaf_blight', 'brown_spot', 'leaf_blast', 'normal', 'tungro', 'uncertain'
+        ]
+        && request.resource.data.status in ['diseaseDetected', 'healthy', 'uncertain']
+        && request.resource.data.confidence is number
+        && request.resource.data.confidence >= 0
+        && request.resource.data.confidence <= 1
+        && request.resource.data.inferenceTimeMs is int
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.keys().hasOnly([
+          'farmerUid', 'farmerName', 'farmerRegion', 'labelId', 'displayName',
+          'confidence', 'status', 'inferenceTimeMs', 'createdAt'
+        ]);
+      allow read: if request.auth != null
+        && (resource.data.farmerUid == request.auth.uid || isActiveExpert());
+      allow update, delete: if false;
+    }
+  }
+}
